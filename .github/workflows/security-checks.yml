@@ -29,6 +29,8 @@ jobs:
           pip install -r requirements.txt
 
       - name: Run unit tests
+        env:
+          WEBGUARD_SECRET: "ci-only-test-secret-not-for-production"
         run: |
           python -m unittest discover -s tests -v
 
