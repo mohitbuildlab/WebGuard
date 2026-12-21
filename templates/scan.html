@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}New scan · WebGuard{% endblock %}
+{% block heading %}New assessment{% endblock %}
+{% block content %}
+<div class="content-grid">
+<section class="panel form-panel"><span class="eyebrow">TARGET CONFIGURATION</span><h2>Scan a web application</h2><p class="muted">Enter the base URL of an application in your authorized lab. WebGuard follows same-origin links and performs passive configuration checks.</p>
+<form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label for="target">Target base URL</label><input id="target" name="target" type="url" placeholder="http://127.0.0.1:3000" required>
+<div class="hint">Default scope allows localhost and 127.0.0.1 only. Review config.py to add another authorized lab host.</div>
+<div class="notice"><b>Safe testing notice</b><p>This initial scanner checks HTTP responses, security headers, server banners, cookies and common sensitive paths. It does not attempt destructive exploitation.</p></div>
+<button class="button primary" type="submit">Start assessment <span>→</span></button>
+</form></section>
+<aside class="panel side-panel"><div class="icon-tile">⌁</div><h3>What gets checked?</h3><ul class="check-list"><li>Same-origin page discovery</li><li>HTTP security headers</li><li>Server banner disclosure</li><li>Cookie security attributes</li><li>Common sensitive endpoint exposure</li><li>Reachability and response errors</li></ul><hr><p class="muted small">A missing header is a security observation, not automatically an exploitable vulnerability. Validate results manually.</p></aside>
+</div>
+{% endblock %}

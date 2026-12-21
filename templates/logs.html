@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Log analysis · WebGuard{% endblock %}
+{% block heading %}Security log analysis{% endblock %}
+{% block content %}
+<div class="content-grid">
+<section class="panel form-panel"><span class="eyebrow">DETECTION ENGINE</span><h2>Analyze a log file</h2><p class="muted">Upload a small Nginx, Apache or application log in .log or .txt format. WebGuard checks lines for common suspicious patterns.</p>
+<form method="post" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label for="logfile">Choose log file</label><input id="logfile" name="logfile" type="file" accept=".log,.txt" required><div class="hint">Maximum processed size: 2 MB. Logs may contain personal data; use sanitized lab logs.</div><button class="button primary" type="submit">Analyze logs →</button></form></section>
+<aside class="panel side-panel"><div class="icon-tile">≋</div><h3>Detection patterns</h3><ul class="check-list"><li>Possible SQL injection strings</li><li>Possible XSS payloads</li><li>Path traversal indicators</li><li>Command injection indicators</li></ul><p class="muted small">Pattern matching can produce false positives and does not confirm a successful attack.</p></aside>
+</div>
+<div class="section-heading"><div><span class="eyebrow">APPLICATION EVENTS</span><h3>Recent WebGuard activity</h3></div></div>
+<section class="panel"><div class="table-wrap"><table><thead><tr><th>Time (UTC)</th><th>Source</th><th>Level</th><th>Message</th></tr></thead><tbody>{% for row in logs %}<tr><td>{{ row.event_time[:19] }}</td><td>{{ row.source }}</td><td>{{ row.level }}</td><td>{{ row.message }}</td></tr>{% else %}<tr><td colspan="4">No events recorded yet.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

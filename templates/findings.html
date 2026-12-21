@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Scan #{{ scan.id }} · WebGuard{% endblock %}
+{% block heading %}Assessment results{% endblock %}
+{% block content %}
+<section class="result-banner"><div><span class="eyebrow light">SCAN #{{ scan.id }}</span><h2>{{ scan.target }}</h2><p>{{ scan.started_at }} · {{ scan.pages_checked }} pages checked</p></div><a class="button white" href="{{ url_for('pdf_report',scan_id=scan.id) }}">↓ Download PDF</a></section>
+<div class="section-heading"><div><span class="eyebrow">ASSESSMENT OUTPUT</span><h3>{{ findings|length }} finding(s)</h3></div><a class="text-link" href="{{ url_for('scan') }}">Run another scan →</a></div>
+
+{% if metadata %}
+<section class="panel">
+    <span class="eyebrow">RECONNAISSANCE</span>
+
+    <h3>Discovered Pages</h3>
+
+    <p>
+        {{ metadata.pages_discovered|length }}
+        page(s) discovered
+    </p>
+
+    <ul>
+    {% for page in metadata.pages_discovered %}
+        <li><code>{{ page }}</code></li>
+    {% endfor %}
+    </ul>
+
+    <h3>Forms and API Inventory</h3>
+
+    {% for page in metadata.inventory %}
+        <article class="finding-card">
+
+            <b>Page:</b>
+            <code>{{ page.url }}</code>
+
+            <p>
+                Forms: {{ page.forms|length }}
+            </p>
+
+            {% for form in page.forms %}
+                <p>
+                    Method: {{ form.method }}
+                    |
+                    Action: <code>{{ form.action }}</code>
+                </p>
+
+                <ul>
+                {% for field in form.fields %}
+                    <li>
+                        {{ field.tag }} —
+                        {{ field.name or "unnamed" }}
+                        ({{ field.type }})
+                    </li>
+                {% endfor %}
+                </ul>
+            {% endfor %}
+
+            <p>
+                Input fields: {{ page.inputs|length }}
+            </p>
+
+            <p>
+                Linked resources:
+                {{ page.linked_resources|length }}
+            </p>
+
+        </article>
+    {% endfor %}
+
+    <h3>Security Hardening Assessment</h3>
+
+    {% for page in metadata.hardening %}
+        <article class="finding-card">
+
+            <b>{{ page.url }}</b>
+
+            {% if page.error %}
+                <p>Request error: {{ page.error }}</p>
+            {% endif %}
+
+            {% for check in page.checks %}
+                <p>
+                    {{ check.control }}:
+                    <b>{{ check.status }}</b>
+                    — {{ check.recommendation }}
+                </p>
+            {% endfor %}
+
+        </article>
+    {% endfor %}
+
+</section>
+{% endif %}
+{% if findings %}
+{% for f in findings %}
+<article class="finding-card"><div class="finding-top"><div><span class="severity {{ f.severity|lower }}">{{ f.severity }}</span><span class="category">{{ f.category }}</span><h3>{{ f.title }}</h3></div><div class="score">{{ "%.1f"|format(f.score) }}<small>risk score*</small></div></div>
+<p>{{ f.description }}</p><div class="detail-block"><b>Location</b><code>{{ f.url }}</code></div><div class="detail-block"><b>Evidence</b><pre>{{ f.evidence }}</pre></div><div class="remediation"><b>Recommended remediation</b><p>{{ f.remediation }}</p></div></article>
+{% endfor %}
+{% else %}<div class="empty"><div class="empty-icon">✓</div><h3>No findings recorded</h3><p>This means the enabled checks did not record an issue. It does not prove the application is secure.</p></div>{% endif %}
+<p class="footnote">*WebGuard uses a simple prioritization score for sorting (not an official CVSS v3.1/v4.0 calculation). Manual validation is required.</p>
+{% endblock %}

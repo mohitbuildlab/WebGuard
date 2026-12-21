@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Threat model · WebGuard{% endblock %}
+{% block heading %}Threat model & integrations{% endblock %}
+{% block content %}
+<section class="panel form-panel"><span class="eyebrow">DFD / TRUST BOUNDARIES</span><h2>Reference application architecture</h2><p class="muted">This is a starter threat model. Adapt assets, flows and trust boundaries to the application actually assessed.</p>
+<div class="table-wrap"><table><thead><tr><th>Component</th><th>Type</th><th>Trust boundary</th></tr></thead><tbody>{% for c in model.components %}<tr><td>{{ c.name }}</td><td>{{ c.type }}</td><td>{{ c.trust_boundary }}</td></tr>{% endfor %}</tbody></table></div>
+</section>
+<div class="section-heading"><div><span class="eyebrow">STRIDE ANALYSIS</span><h3>Threat register</h3></div></div>
+<section class="panel"><div class="table-wrap"><table><thead><tr><th>Category</th><th>Example threat</th><th>Recommended control</th></tr></thead><tbody>{% for t in model.stride %}<tr><td class="target">{{ t.category }}</td><td>{{ t.threat }}</td><td>{{ t.mitigation }}</td></tr>{% endfor %}</tbody></table></div></section>
+<div class="section-heading"><div><span class="eyebrow">LOCAL ENVIRONMENT</span><h3>External tool availability</h3></div></div>
+<section class="panel"><div class="table-wrap"><table><thead><tr><th>Tool</th><th>Detected executable</th><th>Status</th></tr></thead><tbody>{% for name,path in tools.items() %}<tr><td class="target">{{ name }}</td><td>{{ path or "Not found on PATH" }}</td><td><span class="pill {{ 'completed' if path else 'failed' }}">{{ 'Available' if path else 'Optional / not installed' }}</span></td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

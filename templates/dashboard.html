@@ -1,0 +1,181 @@
+
+{% extends "base.html" %}
+{% block title %}Dashboard · WebGuard{% endblock %}
+{% block heading %}Security dashboard{% endblock %}
+
+{% block content %}
+<section class="welcome">
+  <div>
+    <span class="eyebrow light">ASSESSMENT WORKSPACE</span>
+    <h2>Understand your application's<br>security posture.</h2>
+    <p>Run a scoped assessment, review evidence and prioritize remediation.</p>
+
+    <a class="button primary" href="{{ url_for('scan') }}">
+      Start a new scan <b>→</b>
+    </a>
+
+    <form method="POST" action="{{ url_for('import_zap') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="button primary" type="submit">
+        Import OWASP ZAP Report
+      </button>
+    </form>
+  </div>
+
+  <div class="welcome-art">
+    <div class="orbit orbit-one"></div>
+    <div class="orbit orbit-two"></div>
+    <div class="shield">✓</div>
+  </div>
+</section>
+
+<section class="stats">
+  <article class="stat-card">
+    <span>Total scans</span>
+    <strong>{{ data.total_scans }}</strong>
+    <small>Assessment history</small>
+  </article>
+
+  <article class="stat-card">
+    <span>Total findings</span>
+    <strong>{{ data.total_findings }}</strong>
+    <small>Across saved scans</small>
+  </article>
+
+  <article class="stat-card">
+    <span>High / Critical</span>
+    <strong class="danger">{{ data.severity_counts.get('High',0) + data.severity_counts.get('Critical',0) }}</strong>
+    <small>Prioritize for review</small>
+  </article>
+
+  <article class="stat-card">
+    <span>Medium</span>
+    <strong class="warning">{{ data.severity_counts.get('Medium',0) }}</strong>
+    <small>Plan remediation</small>
+  </article>
+</section>
+
+
+<div class="section-heading">
+  <div>
+    <span class="eyebrow">AUTOMATED SECURITY TESTING</span>
+    <h3>Security Tools Status</h3>
+  </div>
+</div>
+
+<section class="stats">
+  <article class="stat-card">
+    <span>Semgrep – SAST</span>
+    <strong>{{ security_tools.semgrep.findings }}</strong>
+    <small>
+      {{ security_tools.semgrep.status }}
+      · {{ security_tools.semgrep.errors }} errors
+    </small>
+  </article>
+
+  <article class="stat-card">
+    <span>pip-audit</span>
+    <strong>{{ security_tools.pip_audit.vulnerabilities }}</strong>
+    <small>
+      {{ security_tools.pip_audit.status }}
+      · {{ security_tools.pip_audit.packages }} packages checked
+    </small>
+  </article>
+
+  <article class="stat-card">
+    <span>Dependency-Check</span>
+    <strong>{{ security_tools.dependency_check.vulnerable_dependencies }}</strong>
+    <small>
+      {{ security_tools.dependency_check.status }}
+      · {{ security_tools.dependency_check.dependencies }} dependencies
+    </small>
+  </article>
+</section>
+
+
+<div class="section-heading">
+  <div>
+    <span class="eyebrow">RECENT ACTIVITY</span>
+    <h3>Latest scans</h3>
+  </div>
+  <a class="text-link" href="{{ url_for('scan') }}">New assessment →</a>
+</div>
+
+<section class="panel">
+  {% if data.scans %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Target</th>
+          <th>Date started (UTC)</th>
+          <th>Pages</th>
+          <th>Findings</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in data.scans %}
+        <tr>
+          <td class="target">{{ s.target }}</td>
+          <td>{{ s.started_at[:19].replace('T',' ') }}</td>
+          <td>{{ s.pages_checked }}</td>
+          <td>{{ s.findings_count }}</td>
+          <td><span class="pill {{ s.status }}">{{ s.status }}</span></td>
+          <td><a href="{{ url_for('scan_detail',scan_id=s.id) }}">View →</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty">
+    <div class="empty-icon">⌕</div>
+    <h3>No scans yet</h3>
+    <p>Start with your local training application, such as OWASP Juice Shop.</p>
+    <a class="button primary" href="{{ url_for('scan') }}">Run first scan</a>
+  </div>
+  {% endif %}
+</section>
+
+<div class="section-heading">
+  <div>
+    <span class="eyebrow">LATEST RESULTS</span>
+    <h3>Recent findings</h3>
+  </div>
+</div>
+
+<section class="panel">
+  {% if data.findings %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Finding</th>
+          <th>Category</th>
+          <th>Severity</th>
+          <th>Score</th>
+          <th>Location</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for f in data.findings %}
+        <tr>
+          <td class="target">{{ f.title }}</td>
+          <td>{{ f.category }}</td>
+          <td><span class="severity {{ f.severity|lower }}">{{ f.severity }}</span></td>
+          <td>{{ "%.1f"|format(f.score) }}</td>
+          <td class="truncate">{{ f.url }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty compact">
+    <p>Findings will appear here after a scan.</p>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

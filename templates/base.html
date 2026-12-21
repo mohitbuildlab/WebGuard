@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}WebGuard{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <a class="brand" href="{{ url_for('index') }}"><span class="brand-mark">W</span><span>WebGuard<small>Security Assessment</small></span></a>
+    <nav>
+      <a href="{{ url_for('index') }}">▦ <span>Dashboard</span></a>
+      <a href="{{ url_for('scan') }}">⌕ <span>New Scan</span></a>
+      <a href="{{ url_for('logs') }}">≋ <span>Log Analysis</span></a>
+      <a href="{{ url_for('threat_model_view') }}">◇ <span>Threat Model</span></a>
+    </nav>
+    <div class="side-note"><b>Lab mode</b><p>Only scan systems you own or are authorized to test.</p></div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><div><span class="eyebrow">APPLICATION SECURITY</span><h1>{% block heading %}Overview{% endblock %}</h1></div><span class="status"><i></i> Local instance</span></header>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}{% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}{% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+    <footer>WebGuard · Educational security assessment toolkit · Validate findings before taking action.</footer>
+  </main>
+</div>
+</body></html>
